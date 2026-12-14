@@ -5,6 +5,8 @@ on:
     - cron: '49 16 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
 env:
   UPSTREAM_ORG: "vercel"
   UPSTREAM_REPO: "next.js"
