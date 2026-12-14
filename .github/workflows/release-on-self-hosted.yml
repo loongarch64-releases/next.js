@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '49 16 * * *'
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to build"
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -25,9 +30,17 @@ jobs:
 
       - name: Check version
         id: get_version
+        env:
+          REQUESTED_VERSION: ${{ inputs.version }}
         run: |
-          chmod +x ./scripts/get_version.sh
-          LATEST_VERSION=$(./scripts/get_version.sh)
+          # 1. 手动指定版本，未指定时获取上游最新版本
+          if [[ -n "${REQUESTED_VERSION}" ]]; then
+            LATEST_VERSION="${REQUESTED_VERSION}"
+            echo "Requested version: ${LATEST_VERSION}"
+          else
+            chmod +x ./scripts/get_version.sh
+            LATEST_VERSION=$(./scripts/get_version.sh)
+          fi
           # 1. 获取上游最新版本
           echo "Latest upstream version: $LATEST_VERSION"
 
